@@ -42,9 +42,12 @@ echo YAZNET_CONNECTED
 n=0
 first=""
 while ((n < 5)); do
-  if ! IFS= read -r line <&3 2>/dev/null && [[ -z $line ]]; then exit 12; fi
+  if ! IFS= read -r line <&3 2>/dev/null && [[ -z $line ]]; then
+    if [[ -n $first ]]; then printf "%s\n" "$first"; exit 13; fi
+    exit 12
+  fi
   if [[ $line == SSH-* ]]; then printf "%s\n" "$line"; exit 0; fi
-  [[ -z $first ]] && first=$line
+  [[ -z $first && -n ${line//[[:space:]]/} ]] && first=$line
   n=$((n + 1))
 done
 printf "%s\n" "$first"
