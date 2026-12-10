@@ -27,6 +27,8 @@ source "$_M_DIR/install.sh"
 source "$_M_DIR/verdicts.sh"
 # shellcheck source=network_id.sh
 source "$_M_DIR/network_id.sh"
+# shellcheck source=json.sh
+source "$_M_DIR/json.sh"
 
 # Every file in checks/ defines one check_<type> function.
 for _m_f in "$_M_DIR"/checks/*.sh; do
@@ -37,6 +39,7 @@ unset _m_f
 YAZNET_TIMEOUT="${YAZNET_TIMEOUT:-5}"     # seconds per probe
 YAZNET_BUDGET="${YAZNET_BUDGET:-60}"      # seconds for the whole run
 YAZNET_SKIP_THROUGHPUT=0
+OUT_JSON=0
 
 # Records of the current run, in order (verdicts and export will read these).
 RUN_RECORDS=()
@@ -61,6 +64,7 @@ Options:
   --verbose           also show each check's target
   --skip-throughput   do not run the throughput check
   --purge             with 'uninstall': also delete saved results
+  --json              print one JSON document instead of the report (run, check)
 
 Environment:
   YAZNET_BUDGET       total seconds for a run (default 60); checks that would
@@ -69,7 +73,7 @@ Environment:
 Exit codes: 0 all critical checks passed, 1 a critical check failed,
             2 usage or internal error.
 
-Not available yet: --json, export, history, update.
+Not available yet: export, history, update.
 EOF
 }
 
@@ -154,7 +158,7 @@ _cmd_list() {
 _cmd_run() {
   local only=${1:-}
   local -a cats idx
-  local c i rec known=0
+  local c i rec known=0 rc=0
   local n_pass=0 n_warn=0 n_fail=0 n_skip=0 crit_fail=0
 
   _load_targets || return 2
@@ -170,7 +174,9 @@ _cmd_run() {
 
   trap 'echo; echo "yaznet: interrupted." >&2; exit 130' INT
 
-  if ((!OUT_QUIET)); then
+  if ((OUT_JSON)); then
+    netid_collect "${META[ON_HOURS]:-}"   # also runs detect_environment
+  elif ((!OUT_QUIET)); then
     out_title "yaznet $YAZNET_VERSION"
     out_kv "Targets:" "$TARGETS_FILE"
     out_kv "Timeout:" "${YAZNET_TIMEOUT}s per probe, ${YAZNET_BUDGET}s total"
@@ -195,7 +201,7 @@ _cmd_run() {
         rec=$(_checked_record "$rec" "$i")
       fi
       RUN_RECORDS+=("$rec")
-      out_record "$rec"
+      ((OUT_JSON)) || out_record "$rec"
 
       record_parse "$rec"
       case $REC_STATUS in
@@ -208,16 +214,20 @@ _cmd_run() {
     done
   done
 
-  out_totals "$n_pass" "$n_warn" "$n_fail" "$n_skip"
-  
   verdicts_compute
+  ((crit_fail > 0)) && rc=1
+
+  if ((OUT_JSON)); then
+    json_document "$n_pass" "$n_warn" "$n_fail" "$n_skip" "$crit_fail" "$rc" "${only:-all}"
+    return "$rc"
+  fi
+
+  out_totals "$n_pass" "$n_warn" "$n_fail" "$n_skip"
   verdicts_render
-  
   if ((crit_fail > 0)); then
     printf '%d critical check(s) failed.\n' "$crit_fail"
-    return 1
   fi
-  return 0
+  return "$rc"
 }
 
 yaznet_main() {
@@ -278,10 +288,11 @@ yaznet_main() {
     _usage_error "--purge only applies to 'uninstall'"
     return 2
   fi
-  if ((json)); then
-    echo "yaznet: --json is not available yet." >&2
+  if ((json)) && [[ $cmd != run && $cmd != check ]]; then
+    _usage_error "--json only applies to 'run' and 'check'"
     return 2
   fi
+  OUT_JSON=$json
 
   out_init "$color"
 
