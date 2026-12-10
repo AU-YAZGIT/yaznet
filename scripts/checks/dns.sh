@@ -27,7 +27,7 @@ _dns_emit() {   # STATUS DETAIL REASON
 check_dns() {
   local category=$1 name=$2 target=$3 crit=$4 hint=${5:-}
   local t=${YAZNET_TIMEOUT:-5}
-  local start out rc line addr joined seen=" "
+  local start out rc addr joined seen=" "
   local -a addrs=()
   local re_host='^[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$'
   local re_ip4='^[0-9]+(\.[0-9]+){3}$'

@@ -18,6 +18,7 @@ unset YAZNET_STUN_METHOD
 fails=0
 PIDS=()
 TMP=$(mktemp -d)
+# shellcheck disable=SC2154
 trap 'for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null; done; rm -rf "$TMP"' EXIT
 
 # expect DESCRIPTION TARGET WANT_STATUS WANT_REASON_REGEX WANT_TEXT_REGEX [MAX_SECONDS]

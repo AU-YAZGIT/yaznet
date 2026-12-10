@@ -94,7 +94,8 @@ _checked_record() {   # REC INDEX
 
 # Run the check for target index $1; prints one record.
 _exec_target() {
-  local i=$1 type=${T_TYPE[i]} fn
+  local i=$1 fn
+  local type=${T_TYPE[i]}
   fn="check_$type"
 
   if [[ $type == throughput && $YAZNET_SKIP_THROUGHPUT == 1 ]]; then

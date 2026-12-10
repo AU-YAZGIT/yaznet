@@ -79,7 +79,7 @@ targets_resolve_file() {
 
 # targets_load FILE  -> fills META and the T_* arrays. Returns 1 if unreadable.
 targets_load() {
-  local file=$1 line section=targets name key val n
+  local file=$1 line section=targets name key val
   local c nm ty tg cr hint pipes
 
   META=()

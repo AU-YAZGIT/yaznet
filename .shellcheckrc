@@ -1,0 +1,12 @@
+# ShellCheck settings for yaznet.
+#
+# The scripts share state through globals set in one sourced file and read in
+# another (OUT_VERBOSE, META, ENV_*, REC_REASON_TEXT, ...). ShellCheck judges
+# each file alone, so it reports those as unused (SC2034).
+disable=SC2034
+
+# Some sources are chosen at run time (config override, check files by type).
+disable=SC1090
+
+# Follow `source` where a "# shellcheck source=" directive names the file.
+external-sources=true

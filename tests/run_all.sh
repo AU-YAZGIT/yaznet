@@ -68,7 +68,11 @@ run_step() {   # LABEL CMD...
   shift
   _wanted "$label" || return 0
 
-  timeout "$TEST_TIMEOUT" "$@" >"$TMP" 2>&1 </dev/null
+  if declare -F "$1" >/dev/null; then   # shell function: timeout can't run it
+    "$@" >"$TMP" 2>&1 </dev/null
+  else
+    timeout "$TEST_TIMEOUT" "$@" >"$TMP" 2>&1 </dev/null
+  fi
   rc=$?
   took=$((SECONDS - start))
 
