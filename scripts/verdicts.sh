@@ -100,6 +100,7 @@ _v_generic() {
   else
     G_STATUS=OK
     G_SUMMARY="All checks passed ($n_pass)."
+    ((n_skip > 0)) && G_SUMMARY="All checks that ran passed ($n_pass)."
   fi
   : "$total"
 }
@@ -284,6 +285,11 @@ verdicts_compute() {
       git) _v_git ;;
       apt) _v_apt ;;
     esac
+    if [[ $G_STATUS == OK ]]; then   # not OK if a critical check never ran
+      for i in "${CI[@]}"; do
+        [[ ${VR_STATUS[i]} == SKIP && ${VR_CRIT[i]} == yes ]] && G_STATUS=INCOMPLETE
+      done
+    fi
     V_CATEGORY+=("$c")
     V_STATUS+=("$G_STATUS")
     V_SUMMARY+=("$G_SUMMARY${G_SKIP:+ $G_SKIP}")
@@ -303,18 +309,18 @@ verdicts_render() {
     first=1
     while IFS= read -r line; do
       if ((first)); then
-        printf '  %-10s %-8s %s\n' "$label" "${V_STATUS[i]}" "$line"
+        printf '  %-10s %-10s %s\n' "$label" "${V_STATUS[i]}" "$line"
         first=0
       else
-        printf '  %-10s %-8s %s\n' "" "" "$line"
+        printf '  %-10s %-10s %s\n' "" "" "$line"
       fi
     done < <(printf '%s\n' "${V_SUMMARY[i]}" | fold -s -w 64)
     while IFS= read -r line; do
       [[ -z $line ]] && continue
       if [[ $line == " "* ]]; then
-        printf '  %-10s %-8s %s\n' "" "" "$line"
+        printf '  %-10s %-10s %s\n' "" "" "$line"
       else
-        printf '  %-10s %-8s -> %s\n' "" "" "$line"
+        printf '  %-10s %-10s -> %s\n' "" "" "$line"
       fi
     done <<<"${V_ADVICE[i]}"
   done

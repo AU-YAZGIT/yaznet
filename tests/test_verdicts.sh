@@ -132,7 +132,16 @@ t "all skipped"                       cordatus UNKNOWN 'Nothing could be checked
 reset
 add PASS cordatus "Main site" http https://cordatus.ai/ yes d ""
 add SKIP cordatus "Model download" throughput URL_TBD    yes d ""
-t "pass plus skip: skip is mentioned" cordatus OK      'All checks passed.*Not checked: Model download' ''
+t "critical skip: not OK"        cordatus INCOMPLETE 'All checks that ran passed \(1\).*Not checked: Model download' ''
+reset
+add PASS cordatus "Main site" http https://cordatus.ai/ yes d ""
+add SKIP cordatus "Server"    tcp  1.2.3.4:1035         no  d ""
+t "non-critical skip: still OK"  cordatus OK 'All checks that ran passed.*Not checked: Server' ''
+reset
+add SKIP git "GitHub HTTPS"     http https://github.com/ yes d ""
+add PASS git "GitHub SSH"       ssh  github.com:22       yes d ""
+add PASS git "GitHub SSH (443)" ssh  ssh.github.com:443  no  d ""
+t "git rule, critical skip"      git INCOMPLETE 'SSH on port 22 works.*Not checked: GitHub HTTPS' ''
 
 echo
 echo "== several categories, order, json =="
