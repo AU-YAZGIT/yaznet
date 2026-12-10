@@ -72,7 +72,48 @@ Exit codes: `0` all critical checks passed, `1` at least one critical check fail
 ## 5. Repository layout
 
 ```
-[TO BE ADDED]
+├── Justfile
+├── README.md
+├── README.tr.md
+├── config
+│   └── targets.conf
+├── docs
+│   ├── ARCHITECTURE.md
+│   └── examples
+├── results
+│   └── field-home-20261210-063616.txt
+├── run.sh
+├── scripts
+│   ├── banner.sh
+│   ├── checks
+│   │   ├── dns.sh
+│   │   ├── http.sh
+│   │   ├── ssh.sh
+│   │   ├── stun.sh
+│   │   └── tcp.sh
+│   ├── environment.sh
+│   ├── install.sh
+│   ├── json.sh
+│   ├── main.sh
+│   ├── network_id.sh
+│   ├── output.sh
+│   ├── record.sh
+│   ├── targets.sh
+│   └── verdicts.sh
+└── tests
+    ├── field_stun.sh
+    ├── run_all.sh
+    ├── test_banner.sh
+    ├── test_dns.sh
+    ├── test_http.sh
+    ├── test_install.sh
+    ├── test_json.sh
+    ├── test_main.sh
+    ├── test_network_id.sh
+    ├── test_ssh.sh
+    ├── test_stun.sh
+    ├── test_tcp.sh
+    └── test_verdicts.sh
 ```
 
 Installed layout: code in `~/.local/share/yaznet/`, symlink in `~/.local/bin/yaznet`, results in `~/.local/state/yaznet/` (so reinstalling never deletes history).
