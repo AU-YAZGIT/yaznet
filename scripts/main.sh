@@ -25,6 +25,8 @@ source "$_M_DIR/environment.sh"
 source "$_M_DIR/install.sh"
 # shellcheck source=verdicts.sh
 source "$_M_DIR/verdicts.sh"
+# shellcheck source=network_id.sh
+source "$_M_DIR/network_id.sh"
 
 # Every file in checks/ defines one check_<type> function.
 for _m_f in "$_M_DIR"/checks/*.sh; do
@@ -122,6 +124,10 @@ _load_targets() {
 
 _cmd_env() {
   display_environment
+  echo
+  _load_targets >/dev/null 2>&1   # only needed for ON_HOURS
+  netid_collect "${META[ON_HOURS]:-}"
+  netid_display
   return 0
 }
 
@@ -169,6 +175,9 @@ _cmd_run() {
     out_kv "Timeout:" "${YAZNET_TIMEOUT}s per probe, ${YAZNET_BUDGET}s total"
     echo
     display_environment
+    echo
+    netid_collect "${META[ON_HOURS]:-}"
+    netid_display
   fi
 
   SECONDS=0
