@@ -1,0 +1,19 @@
+# Dev runs and field-test output: may contain hostname, IPs, SSID.
+# Redacted examples belong in docs/examples/ instead.
+results/*
+!results/.gitkeep
+
+# Windows related artifacts if for some reason ends up here
+*:Zone.Identifier
+*.Zone.Identifier
+
+# Editors and OS
+*.swp
+*~
+.vscode/
+.idea/
+.DS_Store
+
+# Scratch
+*.tmp
+*.log
