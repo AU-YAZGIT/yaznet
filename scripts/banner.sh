@@ -76,7 +76,7 @@ out_banner() {   # LABEL
   done
   printf '\n  %s%s%s\n' "$C_DIM" "$rule" "$C_RESET"
   printf '  %syaznet%s %s\n' "$C_BOLD" "$C_RESET" "$label"
-  printf '  %scan I work on this network?%s\n' "$C_DIM" "$C_RESET"
+  printf '  %sCan I work on this network?%s\n' "$C_DIM" "$C_RESET"
   printf '  %s%s%s\n\n' "$C_DIM" "$rule" "$C_RESET"
   return 0
 }

@@ -48,7 +48,7 @@ RUN_RECORDS=()
 
 _usage() {
   cat <<EOF
-yaznet $YAZNET_VERSION - can I work on this network?
+yaznet $YAZNET_VERSION - Can I work on this network?
 
 Usage:
   yaznet                    run all checks

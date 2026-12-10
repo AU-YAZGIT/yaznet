@@ -26,7 +26,7 @@ start_listener() {
 import socket, time
 s = socket.socket()
 s.bind(("127.0.0.1", 0))
-s.listen(5)
+s.listen(128)
 print(s.getsockname()[1], flush=True)
 time.sleep(60)
 ' >"$pf" &
@@ -127,7 +127,7 @@ t "--timeout 0"                   2 "--timeout needs" --timeout 0
 t "--targets without value"       2 "--targets needs" --targets
 t "--targets missing file"        2 "cannot read"     --targets /nonexistent/file
 t "not-yet-available command"     2 "not available"   export
-t "--json not available yet"      2 "not available"   --json --targets "$F_OK"
+t "--json with list is a usage error" 2 "only applies to" --json list --targets "$F_OK"
 
 echo
 echo "== other commands =="

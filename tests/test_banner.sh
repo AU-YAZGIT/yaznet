@@ -24,7 +24,7 @@ else bad "never (rc=$rc, ${#got} bytes)"; fi
 got=$(YAZNET_BANNER=always out_banner "v1.2.3"); rc=$?
 [[ $rc -eq 0 ]] && ok "always: returns 0" || bad "always: returns 0 (got $rc)"
 [[ $got == *"yaznet v1.2.3"* ]] && ok "shows the name and label" || bad "shows the name and label"
-[[ $got == *"can I work on this network?"* ]] && ok "shows the tagline" || bad "shows the tagline"
+[[ $got == *"Can I work on this network?"* ]] && ok "shows the tagline" || bad "shows the tagline"
 [[ $got != *"$ESC"* ]] && ok "no colour: no escape codes" || bad "no colour: no escape codes"
 
 wide=0
@@ -35,7 +35,7 @@ out_init always
 got=$(TERM=xterm-256color YAZNET_BANNER=always out_banner "v1")
 [[ $got == *"38;5;51m"* && $got == *"38;5;171m"* ]] && ok "256-colour terminal: gradient" || bad "256-colour terminal: gradient"
 
-got=$(TERM=xterm COLORTERM= YAZNET_BANNER=always out_banner "v1")
+got=$(TERM=xterm COLORTERM='' YAZNET_BANNER=always out_banner "v1")
 [[ $got == *"${ESC}[1;36m"* && $got != *"38;5;"* ]] && ok "basic terminal: plain cyan" || bad "basic terminal: plain cyan"
 
 out_init never
