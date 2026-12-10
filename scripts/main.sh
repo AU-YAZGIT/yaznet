@@ -23,6 +23,8 @@ source "$_M_DIR/output.sh"
 source "$_M_DIR/environment.sh"
 # shellcheck source=install.sh
 source "$_M_DIR/install.sh"
+# shellcheck source=verdicts.sh
+source "$_M_DIR/verdicts.sh"
 
 # Every file in checks/ defines one check_<type> function.
 for _m_f in "$_M_DIR"/checks/*.sh; do
@@ -197,6 +199,10 @@ _cmd_run() {
   done
 
   out_totals "$n_pass" "$n_warn" "$n_fail" "$n_skip"
+  
+  verdicts_compute
+  verdicts_render
+  
   if ((crit_fail > 0)); then
     printf '%d critical check(s) failed.\n' "$crit_fail"
     return 1
