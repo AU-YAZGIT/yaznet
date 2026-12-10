@@ -19,6 +19,8 @@ source "$_M_DIR/record.sh"
 source "$_M_DIR/targets.sh"
 # shellcheck source=output.sh
 source "$_M_DIR/output.sh"
+# shellcheck source=banner.sh
+source "$_M_DIR/banner.sh"
 # shellcheck source=environment.sh
 source "$_M_DIR/environment.sh"
 # shellcheck source=install.sh
@@ -69,6 +71,7 @@ Options:
 Environment:
   YAZNET_BUDGET       total seconds for a run (default 60); checks that would
                       start after that are skipped
+  YAZNET_BANNER       auto (default: only on a terminal), always, or never
 
 Exit codes: 0 all critical checks passed, 1 a critical check failed,
             2 usage or internal error.
@@ -177,7 +180,7 @@ _cmd_run() {
   if ((OUT_JSON)); then
     netid_collect "${META[ON_HOURS]:-}"   # also runs detect_environment
   elif ((!OUT_QUIET)); then
-    out_title "yaznet $YAZNET_VERSION"
+    out_banner "v$YAZNET_VERSION" || out_title "yaznet $YAZNET_VERSION"
     out_kv "Targets:" "$TARGETS_FILE"
     out_kv "Timeout:" "${YAZNET_TIMEOUT}s per probe, ${YAZNET_BUDGET}s total"
     echo
