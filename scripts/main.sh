@@ -21,6 +21,8 @@ source "$_M_DIR/targets.sh"
 source "$_M_DIR/output.sh"
 # shellcheck source=environment.sh
 source "$_M_DIR/environment.sh"
+# shellcheck source=install.sh
+source "$_M_DIR/install.sh"
 
 # Every file in checks/ defines one check_<type> function.
 for _m_f in "$_M_DIR"/checks/*.sh; do
@@ -44,6 +46,7 @@ Usage:
   yaznet check <category>   run one category (see 'yaznet list')
   yaznet list               list categories and targets
   yaznet env                show environment and network info only
+  yaznet uninstall          remove yaznet (keeps saved results)
   yaznet --version | --help
 
 Options:
@@ -53,6 +56,7 @@ Options:
   --quiet             only show checks that did not pass
   --verbose           also show each check's target
   --skip-throughput   do not run the throughput check
+  --purge             with 'uninstall': also delete saved results
 
 Environment:
   YAZNET_BUDGET       total seconds for a run (default 60); checks that would
@@ -61,7 +65,7 @@ Environment:
 Exit codes: 0 all critical checks passed, 1 a critical check failed,
             2 usage or internal error.
 
-Not available yet: --json, export, history, update, uninstall.
+Not available yet: --json, export, history, update.
 EOF
 }
 
@@ -201,7 +205,7 @@ _cmd_run() {
 }
 
 yaznet_main() {
-  local color=auto json=0 cmd="" i
+  local color=auto json=0 purge=0 cmd="" i
   local -a pos=()
 
   while (($#)); do
@@ -214,7 +218,7 @@ yaznet_main() {
       --quiet)    OUT_QUIET=1 ;;
       --verbose)  OUT_VERBOSE=1 ;;
       --skip-throughput) YAZNET_SKIP_THROUGHPUT=1 ;;
-      --purge)    ;;   # accepted for 'uninstall --purge', which comes later
+      --purge)    purge=1 ;;
       --timeout)
         if [[ ${2:-} =~ ^[0-9]+([.][0-9]+)?$ && ${2:-} =~ [1-9] ]]; then
           YAZNET_TIMEOUT=$2; shift
@@ -247,11 +251,17 @@ yaznet_main() {
       if ((${#pos[@]} > 1)); then _usage_error "unexpected argument: ${pos[1]}"; return 2; fi ;;
     check)
       if ((${#pos[@]} != 2)); then _usage_error "usage: yaznet check <category>"; return 2; fi ;;
-    export|history|update|uninstall)
+    uninstall)
+      if ((${#pos[@]} > 1)); then _usage_error "unexpected argument: ${pos[1]}"; return 2; fi ;;
+    export|history|update)
       echo "yaznet: '$cmd' is not available yet." >&2; return 2 ;;
     *)
       _usage_error "unknown command: $cmd"; return 2 ;;
   esac
+  if ((purge)) && [[ $cmd != uninstall ]]; then
+    _usage_error "--purge only applies to 'uninstall'"
+    return 2
+  fi
   if ((json)); then
     echo "yaznet: --json is not available yet." >&2
     return 2
@@ -260,6 +270,7 @@ yaznet_main() {
   out_init "$color"
 
   case $cmd in
+    uninstall) yaznet_uninstall "$purge" ;;
     env)   _cmd_env ;;
     list)  _cmd_list ;;
     check) _cmd_run "${pos[1],,}" ;;
